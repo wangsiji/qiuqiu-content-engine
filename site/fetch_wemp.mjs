@@ -1,13 +1,14 @@
 // fetch_wemp.mjs — 从 we-mp-rss 服务器拉取公众号新文章并转 Markdown 入库
 // 复用 fetch_wechat.mjs 的 md 清理规则，改从 we-mp-rss 的 /api/v1/wx/articles 拉取
-// 用法: WEMP_ORIGIN="http://192.3.16.123:8001" WEMP_USER=admin WEMP_PASS=admin123 node site/fetch_wemp.mjs
+// 用法: WEMP_ORIGIN="http://127.0.0.1:8001" WEMP_USER=admin WEMP_PASS=<从 ~/wemp-rss/.newpass 读> node site/fetch_wemp.mjs
 import fs from 'node:fs';
 import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const ORIGIN = (process.env.WEMP_ORIGIN || '').replace(/\/$/, '');
 const USER = process.env.WEMP_USER || 'admin';
-const PASS = process.env.WEMP_PASS || 'admin123';
+const PASS = process.env.WEMP_PASS;
+if (!PASS) { console.error('缺少 WEMP_PASS 环境变量'); process.exit(1); }
 const CONTENT = path.join(ROOT, 'content', '公众号');
 
 // 从微信原始页取真实发布时间：优先 createTime（字符串日期），fallback var ct 时间戳，最后用发布接口时间
